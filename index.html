@@ -16,6 +16,18 @@
     .btn-nav { display: inline-block; background: #1e2433; color: #c0caf5; padding: 0.7rem 1.5rem; border-radius: 40px; text-decoration: none; font-weight: 500; font-size: 0.95rem; border: 1px solid #2f3b54; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
     .btn-nav:hover { background: #2a3347; border-color: #7aa2f7; color: #fff; transform: translateY(-2px); }
 
+    .search-wrap { position: relative; margin-bottom: 1.5rem; }
+    .search-input { width: 100%; background: #131a26; border: 1px solid #2a3347; border-radius: 40px; padding: 0.9rem 1.2rem 0.9rem 3rem; color: #e5e9f0; font-size: 1rem; outline: none; transition: 0.2s; }
+    .search-input:focus { border-color: #7aa2f7; box-shadow: 0 0 0 3px rgba(122, 162, 247, 0.15); }
+    .search-input::placeholder { color: #5a6a8a; }
+    .search-icon { position: absolute; left: 1.1rem; top: 50%; transform: translateY(-50%); color: #5a6a8a; font-size: 1.1rem; pointer-events: none; }
+    .search-clear { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: #5a6a8a; font-size: 1.3rem; cursor: pointer; display: none; padding: 0.2rem; line-height: 1; }
+    .search-clear:hover { color: #e5e9f0; }
+    .search-clear.visible { display: block; }
+
+    .search-empty { text-align: center; padding: 3rem 1rem; color: #9aa5ce; font-size: 1rem; display: none; }
+    .search-empty.visible { display: block; }
+
     .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 1px solid #1f2636; padding-bottom: 1rem; }
     .tab-btn { background: transparent; border: 1px solid #2a3347; color: #9aa5ce; padding: 0.6rem 1.4rem; border-radius: 30px; cursor: pointer; font-weight: 500; font-size: 0.9rem; transition: 0.2s; }
     .tab-btn:hover { background: #1e2433; color: #e5e9f0; border-color: #3b4b6e; }
@@ -37,6 +49,10 @@
     .cmd-name { font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace; font-size: 0.95rem; font-weight: 600; color: #7aa2f7; word-break: break-word; }
     .cmd-desc { font-size: 0.85rem; color: #9aa5ce; line-height: 1.4; }
 
+    .cmd-card.hidden { display: none; }
+    .rank-header.hidden { display: none; }
+    .commands-grid.hidden { display: none; }
+
     @media (max-width: 600px) {
       body { padding: 1.2rem 0.8rem; }
       .header { flex-direction: column; align-items: flex-start; }
@@ -44,6 +60,8 @@
       .commands-grid { grid-template-columns: 1fr; }
       .tab-btn { padding: 0.5rem 1rem; font-size: 0.8rem; }
       .rank-header { flex-wrap: wrap; }
+      .search-input { font-size: 0.9rem; padding: 0.8rem 1rem 0.8rem 2.6rem; }
+      .search-icon { left: 0.9rem; font-size: 1rem; }
     }
   </style>
 </head>
@@ -59,7 +77,13 @@
     </a>
   </header>
 
-  <nav class="tabs">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" class="search-input" id="searchInput" placeholder="Поиск команд... (например: бан, мут, топ)" autocomplete="off">
+    <button class="search-clear" id="searchClear" aria-label="Очистить поиск">✕</button>
+  </div>
+
+  <nav class="tabs" id="tabsNav">
     <button class="tab-btn active" data-tab="all">Все команды</button>
     <button class="tab-btn" data-tab="basic">Основные</button>
     <button class="tab-btn" data-tab="games">Игровые</button>
@@ -67,10 +91,11 @@
     <button class="tab-btn" data-tab="manage">Управление беседой</button>
   </nav>
 
+  <div class="search-empty" id="searchEmpty">Ничего не найдено. Попробуйте другой запрос.</div>
+
   <!-- ========== ВСЕ КОМАНДЫ ========== -->
   <section id="tab-all" class="section active">
 
-    <!-- Ранг 0 -->
     <div class="rank-header"><span class="rank-badge">Ранг 0 — Участник</span><h3>Меню и справка</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/команды</span><span class="cmd-desc">список команд</span></div>
@@ -137,20 +162,19 @@
     </div>
 
     <!-- Ранг 1+ -->
-    <div class="rank-header"><span class="rank-badge">Ранг 1+ — Стажёр</span><h3>Предупреждения и муты</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 1+ — Хелпер</span><h3>Предупреждения и муты</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/пред</span><span class="cmd-desc">предупреждение</span></div>
       <div class="cmd-card"><span class="cmd-name">/варн</span><span class="cmd-desc">предупреждение</span></div>
       <div class="cmd-card"><span class="cmd-name">/варны</span><span class="cmd-desc">список предупреждений</span></div>
       <div class="cmd-card"><span class="cmd-name">/мут</span><span class="cmd-desc">мут</span></div>
-      <div class="cmd-card"><span class="cmd-name">/амут</span><span class="cmd-desc">мут через админку ВК</span></div>
       <div class="cmd-card"><span class="cmd-name">/размут</span><span class="cmd-desc">снять мут</span></div>
       <div class="cmd-card"><span class="cmd-name">/мутлист</span><span class="cmd-desc">список мутов</span></div>
       <div class="cmd-card"><span class="cmd-name">/банлист</span><span class="cmd-desc">список банов</span></div>
       <div class="cmd-card"><span class="cmd-name">/чекбан</span><span class="cmd-desc">проверить бан</span></div>
     </div>
 
-    <div class="rank-header"><span class="rank-badge">Ранг 1+ — Стажёр</span><h3>Ники и онлайн</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 1+ — Хелпер</span><h3>Ники и онлайн</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/ник</span><span class="cmd-desc">установить ник</span></div>
       <div class="cmd-card"><span class="cmd-name">/ники</span><span class="cmd-desc">список ников</span></div>
@@ -159,7 +183,7 @@
       <div class="cmd-card"><span class="cmd-name">/онлайн</span><span class="cmd-desc">кто онлайн</span></div>
     </div>
 
-    <div class="rank-header"><span class="rank-badge">Ранг 1+ — Стажёр</span><h3>Статистика и состав</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 1+ — Хелпер</span><h3>Статистика и состав</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/история</span><span class="cmd-desc">история наказаний</span></div>
       <div class="cmd-card"><span class="cmd-name">/модстата</span><span class="cmd-desc">статистика модерации</span></div>
@@ -215,7 +239,7 @@
     </div>
 
     <!-- Ранг 5+ -->
-    <div class="rank-header"><span class="rank-badge">Ранг 5+ — Старший администратор</span><h3>Настройки и объявления</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 5+ — Руководитель</span><h3>Настройки и объявления</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/настройки</span><span class="cmd-desc">настройки беседы</span></div>
       <div class="cmd-card"><span class="cmd-name">/логканал</span><span class="cmd-desc">канал логов</span></div>
@@ -228,7 +252,7 @@
       <div class="cmd-card"><span class="cmd-name">/отвязать</span><span class="cmd-desc">отвязать беседу</span></div>
     </div>
 
-    <div class="rank-header"><span class="rank-badge">Ранг 5+ — Старший администратор</span><h3>Роли и списки</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 5+ — Руководитель</span><h3>Роли и списки</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/тестеры</span><span class="cmd-desc">список тестировщиков</span></div>
       <div class="cmd-card"><span class="cmd-name">/чслист</span><span class="cmd-desc">список ЧС бота</span></div>
@@ -238,14 +262,14 @@
     </div>
 
     <!-- Ранг 6 -->
-    <div class="rank-header"><span class="rank-badge">Ранг 6 — Зам. руководителя</span><h3>Беседы и сервера</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 6 — Владелец</span><h3>Беседы и сервера</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/беседы</span><span class="cmd-desc">список бесед</span></div>
       <div class="cmd-card"><span class="cmd-name">/сервера</span><span class="cmd-desc">список серверов</span></div>
       <div class="cmd-card"><span class="cmd-name">/тишина</span><span class="cmd-desc">режим тишины</span></div>
     </div>
 
-    <div class="rank-header"><span class="rank-badge">Ранг 6 — Зам. руководителя</span><h3>Управление рангами и доступами</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 6 — Владелец</span><h3>Управление рангами и доступами</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/рангназвание</span><span class="cmd-desc">переименовать ранг 0–6</span></div>
       <div class="cmd-card"><span class="cmd-name">/рангисброс</span><span class="cmd-desc">сброс названий рангов</span></div>
@@ -253,7 +277,7 @@
       <div class="cmd-card"><span class="cmd-name">/рангдоступсброс</span><span class="cmd-desc">сброс доступов команд</span></div>
     </div>
 
-    <div class="rank-header"><span class="rank-badge">Ранг 6 — Зам. руководителя</span><h3>ЧСМ и глобальные баны</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 6 — Владелец</span><h3>ЧСМ и глобальные баны</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/чсм+</span><span class="cmd-desc">добавить в ЧСМ</span></div>
       <div class="cmd-card"><span class="cmd-name">/чсм-</span><span class="cmd-desc">убрать из ЧСМ</span></div>
@@ -332,19 +356,18 @@
 
   <!-- ========== МОДЕРАТОРСКИЕ ========== -->
   <section id="tab-moderator" class="section">
-    <div class="rank-header"><span class="rank-badge">Ранг 1+ — Стажёр</span><h3>Предупреждения и муты</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 1+ — Хелпер</span><h3>Предупреждения и муты</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/пред</span><span class="cmd-desc">предупреждение</span></div>
       <div class="cmd-card"><span class="cmd-name">/варн</span><span class="cmd-desc">предупреждение</span></div>
       <div class="cmd-card"><span class="cmd-name">/варны</span><span class="cmd-desc">список предупреждений</span></div>
       <div class="cmd-card"><span class="cmd-name">/мут</span><span class="cmd-desc">мут</span></div>
-      <div class="cmd-card"><span class="cmd-name">/амут</span><span class="cmd-desc">мут через админку ВК</span></div>
       <div class="cmd-card"><span class="cmd-name">/размут</span><span class="cmd-desc">снять мут</span></div>
       <div class="cmd-card"><span class="cmd-name">/мутлист</span><span class="cmd-desc">список мутов</span></div>
       <div class="cmd-card"><span class="cmd-name">/банлист</span><span class="cmd-desc">список банов</span></div>
       <div class="cmd-card"><span class="cmd-name">/чекбан</span><span class="cmd-desc">проверить бан</span></div>
     </div>
-    <div class="rank-header"><span class="rank-badge">Ранг 1+ — Стажёр</span><h3>Ники и онлайн</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 1+ — Хелпер</span><h3>Ники и онлайн</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/ник</span><span class="cmd-desc">установить ник</span></div>
       <div class="cmd-card"><span class="cmd-name">/ники</span><span class="cmd-desc">список ников</span></div>
@@ -352,7 +375,7 @@
       <div class="cmd-card"><span class="cmd-name">/безники</span><span class="cmd-desc">кто без ника</span></div>
       <div class="cmd-card"><span class="cmd-name">/онлайн</span><span class="cmd-desc">кто онлайн</span></div>
     </div>
-    <div class="rank-header"><span class="rank-badge">Ранг 1+ — Стажёр</span><h3>Статистика и состав</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 1+ — Хелпер</span><h3>Статистика и состав</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/история</span><span class="cmd-desc">история наказаний</span></div>
       <div class="cmd-card"><span class="cmd-name">/модстата</span><span class="cmd-desc">статистика модерации</span></div>
@@ -405,7 +428,7 @@
 
   <!-- ========== УПРАВЛЕНИЕ БЕСЕДОЙ ========== -->
   <section id="tab-manage" class="section">
-    <div class="rank-header"><span class="rank-badge">Ранг 5+ — Старший администратор</span><h3>Настройки и объявления</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 5+ — Руководитель</span><h3>Настройки и объявления</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/настройки</span><span class="cmd-desc">настройки беседы</span></div>
       <div class="cmd-card"><span class="cmd-name">/логканал</span><span class="cmd-desc">канал логов</span></div>
@@ -417,7 +440,7 @@
       <div class="cmd-card"><span class="cmd-name">/привязать</span><span class="cmd-desc">привязать беседу</span></div>
       <div class="cmd-card"><span class="cmd-name">/отвязать</span><span class="cmd-desc">отвязать беседу</span></div>
     </div>
-    <div class="rank-header"><span class="rank-badge">Ранг 5+ — Старший администратор</span><h3>Роли и списки</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 5+ — Руководитель</span><h3>Роли и списки</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/тестеры</span><span class="cmd-desc">список тестировщиков</span></div>
       <div class="cmd-card"><span class="cmd-name">/чслист</span><span class="cmd-desc">список ЧС бота</span></div>
@@ -426,20 +449,20 @@
       <div class="cmd-card"><span class="cmd-name">/рольприоритет</span><span class="cmd-desc">приоритет роли в списке</span></div>
     </div>
 
-    <div class="rank-header"><span class="rank-badge">Ранг 6 — Зам. руководителя</span><h3>Беседы и сервера</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 6 — Владелец</span><h3>Беседы и сервера</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/беседы</span><span class="cmd-desc">список бесед</span></div>
       <div class="cmd-card"><span class="cmd-name">/сервера</span><span class="cmd-desc">список серверов</span></div>
       <div class="cmd-card"><span class="cmd-name">/тишина</span><span class="cmd-desc">режим тишины</span></div>
     </div>
-    <div class="rank-header"><span class="rank-badge">Ранг 6 — Зам. руководителя</span><h3>Управление рангами и доступами</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 6 — Владелец</span><h3>Управление рангами и доступами</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/рангназвание</span><span class="cmd-desc">переименовать ранг 0–6</span></div>
       <div class="cmd-card"><span class="cmd-name">/рангисброс</span><span class="cmd-desc">сброс названий рангов</span></div>
       <div class="cmd-card"><span class="cmd-name">/рангдоступ</span><span class="cmd-desc">мин. ранг для команды</span></div>
       <div class="cmd-card"><span class="cmd-name">/рангдоступсброс</span><span class="cmd-desc">сброс доступов команд</span></div>
     </div>
-    <div class="rank-header"><span class="rank-badge">Ранг 6 — Зам. руководителя</span><h3>ЧСМ и глобальные баны</h3></div>
+    <div class="rank-header"><span class="rank-badge">Ранг 6 — Владелец</span><h3>ЧСМ и глобальные баны</h3></div>
     <div class="commands-grid">
       <div class="cmd-card"><span class="cmd-name">/чсм+</span><span class="cmd-desc">добавить в ЧСМ</span></div>
       <div class="cmd-card"><span class="cmd-name">/чсм-</span><span class="cmd-desc">убрать из ЧСМ</span></div>
@@ -450,28 +473,110 @@
 </div>
 
 <script>
-  (function() {
-    const tabs = document.querySelectorAll('.tab-btn');
-    const sections = document.querySelectorAll('.section');
+(function() {
+  const tabs = document.querySelectorAll('.tab-btn');
+  const sections = document.querySelectorAll('.section');
+  const searchInput = document.getElementById('searchInput');
+  const searchClear = document.getElementById('searchClear');
+  const searchEmpty = document.getElementById('searchEmpty');
+  const tabsNav = document.getElementById('tabsNav');
 
-    function switchTab(tabId) {
+  function switchTab(tabId) {
+    sections.forEach(sec => sec.classList.remove('active'));
+    tabs.forEach(btn => btn.classList.remove('active'));
+    const targetSection = document.getElementById('tab-' + tabId);
+    if (targetSection) targetSection.classList.add('active');
+    const activeBtn = Array.from(tabs).find(btn => btn.dataset.tab === tabId);
+    if (activeBtn) activeBtn.classList.add('active');
+  }
+
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tabId = btn.dataset.tab;
+      if (tabId) switchTab(tabId);
+    });
+  });
+
+  function applySearch() {
+    const query = searchInput.value.trim().toLowerCase();
+    const isSearching = query.length > 0;
+
+    tabsNav.style.display = isSearching ? 'none' : 'flex';
+
+    if (!isSearching) {
+      searchClear.classList.remove('visible');
+      searchEmpty.classList.remove('visible');
+      document.querySelectorAll('.cmd-card, .rank-header, .commands-grid').forEach(el => {
+        el.classList.remove('hidden');
+      });
       sections.forEach(sec => sec.classList.remove('active'));
-      tabs.forEach(btn => btn.classList.remove('active'));
-      const targetSection = document.getElementById('tab-' + tabId);
+      const activeTab = document.querySelector('.tab-btn.active');
+      const activeTabId = activeTab ? activeTab.dataset.tab : 'all';
+      const targetSection = document.getElementById('tab-' + activeTabId);
       if (targetSection) targetSection.classList.add('active');
-      const activeBtn = Array.from(tabs).find(btn => btn.dataset.tab === tabId);
-      if (activeBtn) activeBtn.classList.add('active');
+      return;
     }
 
-    tabs.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tabId = btn.dataset.tab;
-        if (tabId) switchTab(tabId);
+    searchClear.classList.add('visible');
+    sections.forEach(sec => sec.classList.add('active'));
+
+    let totalMatches = 0;
+
+    sections.forEach(section => {
+      const cards = section.querySelectorAll('.cmd-card');
+      let sectionMatches = 0;
+
+      cards.forEach(card => {
+        const name = card.querySelector('.cmd-name')?.textContent.toLowerCase() || '';
+        const desc = card.querySelector('.cmd-desc')?.textContent.toLowerCase() || '';
+        const match = name.includes(query) || desc.includes(query);
+        if (match) {
+          card.classList.remove('hidden');
+          sectionMatches++;
+        } else {
+          card.classList.add('hidden');
+        }
       });
+
+      section.querySelectorAll('.commands-grid').forEach(grid => {
+        const visibleCards = grid.querySelectorAll('.cmd-card:not(.hidden)');
+        if (visibleCards.length === 0) {
+          grid.classList.add('hidden');
+        } else {
+          grid.classList.remove('hidden');
+        }
+      });
+
+      section.querySelectorAll('.rank-header').forEach(header => {
+        const nextGrid = header.nextElementSibling;
+        if (nextGrid && nextGrid.classList.contains('commands-grid')) {
+          if (nextGrid.classList.contains('hidden')) {
+            header.classList.add('hidden');
+          } else {
+            header.classList.remove('hidden');
+          }
+        }
+      });
+
+      totalMatches += sectionMatches;
     });
 
-    switchTab('all');
-  })();
+    if (totalMatches === 0) {
+      searchEmpty.classList.add('visible');
+    } else {
+      searchEmpty.classList.remove('visible');
+    }
+  }
+
+  searchInput.addEventListener('input', applySearch);
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    applySearch();
+    searchInput.focus();
+  });
+
+  switchTab('all');
+})();
 </script>
 </body>
-                                                            </html>
+        </html>
